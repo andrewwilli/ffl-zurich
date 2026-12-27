@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'web/**'
+      - 'scripts/check-*.mjs'
       - '.github/workflows/pages.yml'
 
 permissions:
@@ -29,13 +30,13 @@ jobs:
         run: |
           node --check web/app.js
           npm test
+      - name: Verify the deployed game endpoint
+        run: node scripts/check-live.mjs
       - name: Test phone layout in Chrome using a fictional league
         run: |
           node scripts/rehearsal.mjs
           node scripts/preview.mjs editions/rehearsal-2026.json
           node scripts/check-mobile.mjs
-      - name: Verify the deployed game endpoint
-        run: node scripts/check-live.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web

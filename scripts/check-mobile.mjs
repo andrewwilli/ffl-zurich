@@ -16,16 +16,23 @@ try{
   frame.onload=async()=>{
     const doc=frame.contentDocument
     const wait=()=>new Promise(r=>setTimeout(r,60))
+    const checkWidth=step=>{
+      const {clientWidth,scrollWidth}=doc.documentElement
+      if(doc.defaultView.innerWidth!==390||scrollWidth>clientWidth){
+        const wide=[...doc.querySelectorAll('body *')].find(el=>el.getBoundingClientRect().right>clientWidth+1)
+        throw Error(step+' viewport '+doc.defaultView.innerWidth+' content '+scrollWidth+'/'+clientWidth+' '+wide?.className)
+      }
+    }
     const click=async action=>{
       const btn=doc.querySelector('[data-act="'+action+'"]')
       if(!btn||btn.disabled)throw Error('missing '+action)
       btn.click()
       await wait()
-      if(doc.documentElement.scrollWidth>390)throw Error('overflow after '+action)
+      checkWidth(action)
     }
     try{
       await doc.fonts.ready
-      if(doc.documentElement.clientWidth!==390 || doc.documentElement.scrollWidth>390)throw Error('width')
+      checkWidth('landing')
       await click('enter')
       await click('play')
       await click('pick:0')
@@ -38,7 +45,7 @@ try{
   }
   frame.srcdoc=${JSON.stringify(html).replaceAll('<','\\u003c')}
   </script>`)
-  const result=execFileSync('google-chrome',['--headless','--disable-gpu','--disable-background-networking',
+  const result=execFileSync('google-chrome',['--headless','--hide-scrollbars','--disable-gpu','--disable-background-networking',
     '--no-first-run','--user-data-dir='+join(dir,'profile'),'--virtual-time-budget=8000',
     '--dump-dom',pathToFileURL(page).href],{encoding:'utf8',timeout:30000,maxBuffer:32*1024*1024,stdio:['ignore','pipe','ignore']})
   assert.equal(result.match(/<title>([^<]+)<\/title>/)?.[1],'fflz-mobile-ok')
