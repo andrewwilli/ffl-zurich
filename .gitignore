@@ -1,0 +1,7 @@
+.private/
+.env*
+.DS_Store
+supabase/.temp/
+preview/
+dist/
+editions/*.json
