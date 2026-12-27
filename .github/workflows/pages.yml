@@ -53,3 +53,20 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: publish
+
+  deployment-report:
+    if: ${{ failure() && needs.deploy.result == 'failure' }}
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+    steps:
+      - name: Explain deployment failures that occur before a runner starts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          checks="repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs"
+          job=$(gh api "$checks" --jq '[.check_runs[] | select(.name == "deploy" and .conclusion == "failure")] | max_by(.id).id // empty')
+          if [[ -n "$job" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/check-runs/$job/annotations" --jq '.[] | "Pages deployment: " + (.message | @json)'
+          fi
