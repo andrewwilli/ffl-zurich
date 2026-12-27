@@ -1,0 +1,4 @@
+project_id = "ffl-zurich"
+[functions.fflz-game]
+# The function itself verifies high-entropy per-edition invitation tokens.
+verify_jwt = false
